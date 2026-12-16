@@ -1,0 +1,22 @@
+services:
+  framecrawl:
+    build: .
+    ports:
+      - "8000:8000"
+    env_file:
+      - .env
+    volumes:
+      - framecrawl_data:/data
+    environment:
+      - FRAMECRAWL_CACHE_DB=/data/framecrawl_cache.db
+      - FRAMECRAWL_POT_SERVER_URL=http://bgutil-provider:4416
+    depends_on:
+      - bgutil-provider
+    restart: unless-stopped
+
+  bgutil-provider:
+    image: brainicism/bgutil-ytdlp-pot-provider:latest
+    restart: unless-stopped
+
+volumes:
+  framecrawl_data:
