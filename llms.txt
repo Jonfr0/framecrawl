@@ -1,0 +1,18 @@
+# Framecrawl
+
+> MIT-licensed, self-hosted video and audio transcription API and Model Context Protocol (MCP) server. Returns Markdown and JSON segments with start times in seconds.
+
+The repository documents the self-hosted Python server. Its default address is http://127.0.0.1:8000. WebVTT uploads need no model. URL transcription tries English captions first. Other media requires local faster-whisper or a configured Whisper-compatible API. Do not assume that every public video is downloadable.
+
+## Documentation
+
+- [Quickstart](https://raw.githubusercontent.com/Jonfr0/framecrawl/main/README.md): Docker Compose and sample output.
+- [REST API](https://raw.githubusercontent.com/Jonfr0/framecrawl/main/docs/api.md): Video discovery, URL transcription, multipart uploads and response fields.
+- [MCP](https://raw.githubusercontent.com/Jonfr0/framecrawl/main/docs/mcp.md): Streamable HTTP setup and tool arguments.
+- [Self-hosting](https://raw.githubusercontent.com/Jonfr0/framecrawl/main/docs/self-hosting.md): Python installation, model selection, storage and deployment.
+
+## Examples
+
+- [Sample captions](https://raw.githubusercontent.com/Jonfr0/framecrawl/main/examples/Launch.vtt): Input for POST /v1/transcribe/file.
+- [Python client](https://raw.githubusercontent.com/Jonfr0/framecrawl/main/examples/transcribe.py): URL or local file to Markdown.
+- [MCP configuration](https://raw.githubusercontent.com/Jonfr0/framecrawl/main/examples/mcp.json): Local server map.

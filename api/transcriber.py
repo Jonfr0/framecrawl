@@ -163,7 +163,7 @@ def extract_and_transcribe_url(
 ) -> dict[str, Any]:
     """Download captions or audio via yt-dlp and return normalized transcript data."""
     validate_public_url(url)
-    platform = detect_platform(url)
+    platform = detect_platform(url).slug
 
     with tempfile.TemporaryDirectory(prefix="framecrawl_") as tmp:
         tmp_dir = Path(tmp)
@@ -171,7 +171,9 @@ def extract_and_transcribe_url(
         # 1. Probe metadata + try native captions first (fast, zero GPU/API cost)
         info_cmd = _ytdlp_base_args(referer) + ["--dump-single-json", "--skip-download"]
         if prefer_captions:
+            # Metadata dumping implies simulation. Write VTTs without downloading video.
             info_cmd += [
+                "--no-simulate",
                 "--write-sub",
                 "--write-auto-sub",
                 "--sub-lang",

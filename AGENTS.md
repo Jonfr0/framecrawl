@@ -9,7 +9,7 @@ Framecrawl is a FastAPI + Streamable HTTP MCP server (`api/server.py`) that disc
 ## Commands
 
 - Run tests: `python3 -m unittest discover -s api -p "test_*.py" -v`
-- Run dev server: `uvicorn api.server:app --host 127.0.0.1 --port 8000`
+- Run dev server after copying .env.example to .env: `uvicorn api.server:app --env-file .env --host 127.0.0.1 --port 8000`
 - Syntax check: `python3 -m compileall -q api`
 
 ## Invariants

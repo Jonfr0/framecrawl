@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import hmac
+import json
 import os
 from pathlib import Path
 import re
@@ -16,7 +17,7 @@ from starlette.concurrency import run_in_threadpool
 
 from .cache import TranscriptCache
 from .platforms import PLATFORMS, validate_public_url
-from .transcriber import extract_and_transcribe_url, render_markdown, transcribe_audio_file
+from .transcriber import extract_and_transcribe_url, parse_vtt, render_markdown, transcribe_audio_file
 from . import website_discovery
 
 MCP_PROTOCOL_VERSION = "2025-03-26"
@@ -90,7 +91,7 @@ async def discover(req: DiscoverRequest, authorization: str | None = Header(defa
         validate_public_url(req.url)
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
-    return await run_in_threadpool(website_discovery.discover_webpage_videos, req.url)
+    return await run_in_threadpool(website_discovery.discover_page_videos, req.url)
 
 
 @app.post("/v1/transcribe")
@@ -137,7 +138,7 @@ async def transcribe(req: TranscribeRequest, authorization: str | None = Header(
     }
 
 
-@app.post("/v1/transcribe/file")
+@app.post("/v1/transcribe/file", summary="Transcribe media or convert WebVTT captions")
 async def transcribe_file(
     file: UploadFile = File(...),
     timestamps: bool = Form(default=True),
@@ -146,10 +147,14 @@ async def transcribe_file(
     _verify_auth(authorization)
     started = time.perf_counter()
     max_mb = max(1, int(os.getenv("FRAMECRAWL_MAX_UPLOAD_MB", "100")))
-    max_bytes = max_mb * 1024 * 1024
 
     raw_suffix = Path(file.filename or "recording.mp3").suffix
     suffix = raw_suffix if re.fullmatch(r"\.[A-Za-z0-9]{1,10}", raw_suffix) else ".mp3"
+    # Caption text is parsed in memory. Keep it well below the media limit.
+    captions = suffix.lower() == ".vtt"
+    if captions:
+        max_mb = min(max_mb, 2)
+    max_bytes = max_mb * 1024 * 1024
     total = 0
     with tempfile.NamedTemporaryFile(suffix=suffix, delete=True) as tmp:
         while True:
@@ -162,7 +167,14 @@ async def transcribe_file(
             tmp.write(chunk)
         tmp.flush()
         try:
-            segments, source = await run_in_threadpool(transcribe_audio_file, Path(tmp.name))
+            if captions:
+                tmp.seek(0)
+                segments = await run_in_threadpool(parse_vtt, tmp.read().decode("utf-8-sig"))
+                if not segments:
+                    raise ValueError("No timed WebVTT captions found.")
+                source = "webvtt"
+            else:
+                segments, source = await run_in_threadpool(transcribe_audio_file, Path(tmp.name))
         except Exception as exc:
             raise HTTPException(status_code=422, detail=str(exc)) from exc
 
@@ -258,7 +270,7 @@ async def mcp_endpoint(payload: dict[str, Any], authorization: str | None = Head
             elif name == "discover_videos":
                 url = str(args.get("url") or "")
                 validate_public_url(url)
-                result = await run_in_threadpool(website_discovery.discover_webpage_videos, url)
+                result = await run_in_threadpool(website_discovery.discover_page_videos, url)
             elif name == "transcribe_url":
                 req = TranscribeRequest(
                     url=str(args.get("url") or ""),
@@ -273,7 +285,7 @@ async def mcp_endpoint(payload: dict[str, Any], authorization: str | None = Head
                     {"jsonrpc": "2.0", "id": rpc_id, "error": {"code": -32601, "message": f"Unknown tool: {name}"}},
                     status_code=400,
                 )
-            text = result["markdown"] if isinstance(result, dict) and "markdown" in result and args.get("format", "markdown") == "markdown" else str(result)
+            text = result["markdown"] if isinstance(result, dict) and "markdown" in result and args.get("format", "markdown") == "markdown" else json.dumps(result, ensure_ascii=False)
             return JSONResponse(
                 {
                     "jsonrpc": "2.0",

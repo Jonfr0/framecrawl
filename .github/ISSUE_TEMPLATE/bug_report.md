@@ -5,6 +5,8 @@ title: "[Bug]: "
 labels: bug
 ---
 
+Please remove credentials, private media, signed links and personal data. Report security issues privately to support@framecrawl.com.
+
 ## Description
 A clear description of what went wrong.
 
