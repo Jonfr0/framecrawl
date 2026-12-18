@@ -1,13 +1,14 @@
-<h1 align="center">
+<p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/banner-dark.svg">
     <img alt="Framecrawl" src="assets/banner-light.svg" width="760">
   </picture>
-</h1>
+</p>
+
+<h1 align="center">Video transcription API and MCP server</h1>
 
 <p align="center">
-  <strong>Open-source video transcription API and MCP server for AI agents.</strong><br>
-  Turn public video links, podcasts and files into timestamped Markdown and JSON.
+  Turn public video links, podcasts and files into timestamped Markdown and JSON for AI agents.
 </p>
 
 <p align="center">
@@ -25,7 +26,7 @@
   <a href="https://framecrawl.com/">Framecrawl Cloud</a>
 </p>
 
-**Framecrawl** finds videos embedded in web pages, reads available English captions and falls back to Whisper when configured. Your app gets the words and their start times, so a search result can point to the moment someone said them.
+**Framecrawl** is an open-source transcription server you can run with Docker. It finds videos on web pages, reads English captions and falls back to Whisper when configured. Each segment has a start time, so a search result can link to the moment someone said it.
 
 ## Quickstart
 

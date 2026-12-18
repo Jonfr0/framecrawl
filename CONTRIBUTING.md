@@ -1,6 +1,6 @@
 # Contributing to Framecrawl
 
-Thanks for wanting to improve Framecrawl!
+Thanks for wanting to improve Framecrawl! Please follow the [community guidelines](CODE_OF_CONDUCT.md).
 
 ## Development Setup
 
