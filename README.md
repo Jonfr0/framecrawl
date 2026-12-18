@@ -9,80 +9,36 @@
 </h1>
 
 <p align="center">
-  <strong>Open-source video &amp; audio transcription API and MCP server — built for the AI era and AI agents.</strong><br>
-  Turn any YouTube, TikTok, Instagram, webpage, HLS/DASH stream, or podcast into timestamped Markdown and JSON.
+  <strong>Video transcription API and MCP server for AI agents.</strong><br>
+  YouTube, TikTok, Instagram, webpages, HLS/DASH streams and podcasts → timestamped Markdown and JSON.
 </p>
 
 <p align="center">
   <a href="https://github.com/Jonfr0/framecrawl/actions/workflows/ci.yml"><img src="https://github.com/Jonfr0/framecrawl/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="MIT License"></a>
-  <img src="https://img.shields.io/badge/python-3.12%2B-3776AB?logo=python&logoColor=white" alt="Python 3.12+">
-  <img src="https://img.shields.io/badge/MCP-2025--03--26-111111" alt="MCP 2025-03-26">
-  <img src="https://img.shields.io/badge/Docker-ready-2496ED?logo=docker&logoColor=white" alt="Docker ready">
-  <a href="https://www.star-history.com/#Jonfr0/framecrawl&Date"><img src="https://img.shields.io/badge/Star%20History-Jonfr0%2Fframecrawl-orange" alt="Star History"></a>
+  <a href="https://github.com/Jonfr0/framecrawl/stargazers"><img src="https://img.shields.io/github/stars/Jonfr0/framecrawl?style=flat&color=111111" alt="GitHub stars"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-111111" alt="MIT License"></a>
+  <img src="https://img.shields.io/badge/python-3.12%2B-111111?logo=python&logoColor=white" alt="Python 3.12+">
+  <img src="https://img.shields.io/badge/MCP-ready-111111" alt="MCP ready">
 </p>
 
 <p align="center">
-  <a href="#quickstart">Quickstart</a> &middot;
-  <a href="#mcp-setup">MCP for AI Agents</a> &middot;
-  <a href="#architecture">Architecture</a> &middot;
-  <a href="#api-reference">API Reference</a> &middot;
-  <a href="#supported-sources">Supported Sources</a> &middot;
-  <a href="#faq">FAQ</a> &middot;
-  <a href="https://framecrawl.com">Framecrawl Cloud</a>
+  <a href="#quickstart">Quickstart</a> ·
+  <a href="#mcp-setup">MCP</a> ·
+  <a href="#api-reference">API</a> ·
+  <a href="#configuration">Config</a> ·
+  <a href="https://framecrawl.com">Cloud</a>
 </p>
 
-<p align="center">
-  <img src="assets/demo.gif" alt="Framecrawl product demo: video to timestamped transcript for AI agents" width="760"><br>
-  <sub><a href="assets/demo.mp4">Watch full MP4 demo</a></sub>
-</p>
+Framecrawl turns public video links and webpages into LLM-ready Markdown and JSON. It replaces the usual mix of `yt-dlp`, `ffmpeg`, scrapers, and Whisper scripts with one REST API and one MCP server for AI agents.
 
----
+## Features
 
-**Framecrawl** is an open-source video-to-text and audio transcription engine **built for the AI era and AI agents**. Instead of stitching together `yt-dlp`, `ffmpeg`, webpage scrapers, and Whisper scripts, Framecrawl gives AI assistants, RAG pipelines, and developers a single REST API and Streamable HTTP MCP server that turns any public video link or webpage into LLM-ready Markdown and JSON.
-
-## Why Framecrawl?
-
-- **Built for AI agents (`/mcp`):** Native Streamable HTTP MCP server (`2025-03-26`) exposing `discover_videos`, `transcribe_url`, and `list_platforms` for Claude Code, Cursor, Windsurf, Hermes Agent, and custom LLM workflows.
-- **Caption-first extraction:** Checks for native subtitles before downloading audio — returning transcripts in under a second with zero GPU or Whisper API cost when captions exist.
-- **Webpage video discovery (`/v1/discover`):** Scans landing pages, sales funnels, and docs (ClickFunnels, GoHighLevel, Kajabi, custom HTML5) to surface MP4, HLS (`.m3u8`), DASH (`.mpd`), Vimeo, Wistia, Loom, Bunny, and Vidalytics streams.
-- **Flexible speech-to-text:** Bring any OpenAI-compatible Whisper API (`OPENAI_API_KEY` / `OPENAI_BASE_URL`) or run completely offline with `faster-whisper`.
-- **SQLite transcript cache:** Repeated URLs return in milliseconds with `cached: true`.
-- **SSRF & DNS-rebinding hardened:** Validates public URLs, re-checks every redirect hop (`SafeRedirectHandler`), guards `socket.getaddrinfo`, caps HTML decompression at 4 MiB, and streams uploads under configurable size limits.
-
----
-
-## Product Overview
-
-<p align="center">
-  <img src="assets/hero.png" alt="Framecrawl interface: paste a video or webpage link to get a timestamped transcript" width="760">
-</p>
-
-<p align="center">
-  <img src="assets/tools.png" alt="21+ supported video and audio platforms including YouTube, Instagram, TikTok, Vimeo, Loom, Wistia, and HLS streams" width="760">
-</p>
-
-<p align="center">
-  <img src="assets/ai-agents.png" alt="Framecrawl API code examples in Node.js, Python, and cURL alongside 12 supported AI agents" width="760">
-</p>
-
----
-
-## Architecture
-
-```mermaid
-flowchart LR
-    Client["AI Agent / MCP / REST Client"] --> Auth["Bearer Auth + SSRF Guard"]
-    Auth --> Discover["/v1/discover<br/>HTML &amp; Embed Scanner"]
-    Auth --> Transcribe["/v1/transcribe<br/>&amp; /v1/transcribe/file"]
-    Transcribe --> Cache{"SQLite Cache"}
-    Cache -- Hit --> Out["Timestamped Markdown / JSON"]
-    Cache -- Miss --> Captions["Caption-First Probe (VTT)"]
-    Captions -- Found --> Out
-    Captions -- Missing --> YtDlp["yt-dlp + Proxy Pool + PO Token"]
-    YtDlp --> STT["Whisper API or faster-whisper"]
-    STT --> Out
-```
+- **MCP server for AI agents.** `discover_videos`, `transcribe_url` and `list_platforms` over Streamable HTTP. Works with Claude Code, Cursor, Windsurf and any MCP client.
+- **Captions first.** Uses native subtitles when they exist, so most transcripts cost nothing and return in under a second.
+- **Finds videos on any page.** `/v1/discover` pulls MP4, HLS, DASH, Vimeo, Wistia, Loom and Bunny players out of landing pages and funnels.
+- **Your choice of speech-to-text.** Any OpenAI-compatible Whisper API, or fully offline with `faster-whisper`.
+- **Cached.** Repeat URLs come back from SQLite in milliseconds.
+- **Safe by default.** SSRF and DNS-rebinding guards, checked redirects, and capped uploads.
 
 ---
 
@@ -234,30 +190,7 @@ See [`.env.example`](.env.example) for all options:
 
 ---
 
-## Self-Hosted vs. Framecrawl Cloud
-
-| | Self-Hosted (MIT) | [Framecrawl Cloud](https://framecrawl.com) |
-| :--- | :--- | :--- |
-| **Setup** | Docker / Python | Instant API key &amp; hosted MCP |
-| **Proxies &amp; bot bypass** | Bring your own (`FRAMECRAWL_PROXY_URLS`) | Managed residential proxies &amp; fallbacks |
-| **GPU transcription** | Bring your own Whisper API or local CPU/GPU | Managed Parakeet / Whisper GPU fleet |
-| **Batch jobs &amp; dashboard** | Single-request API + MCP | Durable Cloud Batch, web UI, usage logs |
-
----
-
-## FAQ
-
-### What is Framecrawl?
-Framecrawl is an open-source video and audio transcription API and MCP server built for the AI era. It extracts native captions or runs Whisper transcription from YouTube, TikTok, Instagram, podcasts, HLS/DASH streams, and arbitrary webpages, returning timestamped Markdown or JSON.
-
-### Why is Framecrawl built for AI agents?
-AI agents need structured, token-efficient text — not raw video files. Framecrawl exposes a native Streamable HTTP MCP server (`/mcp`) with `discover_videos` and `transcribe_url`, returns clean timestamped Markdown ready for LLM context windows, and caches results in SQLite so repeated lookups are instant.
-
-### How is Framecrawl different from running yt-dlp and Whisper manually?
-Framecrawl combines webpage video discovery (`/v1/discover`), caption-first extraction, automatic `yt-dlp` fallback with proxy rotation and YouTube PO-token support, Whisper API / `faster-whisper` transcription, SQLite caching, and SSRF protection into one production-ready FastAPI service.
-
-### Can I self-host Framecrawl for free?
-Yes. Framecrawl is MIT-licensed and runs locally with `docker compose up -d` or `uvicorn api.server:app`.
+Don't want to run proxies and GPUs yourself? [Framecrawl Cloud](https://framecrawl.com) is the hosted version.
 
 ---
 
