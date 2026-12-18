@@ -43,6 +43,29 @@ class TestOpenSourceServer(unittest.TestCase):
         names = [t["name"] for t in tools.json()["result"]["tools"]]
         self.assertEqual(names, ["discover_videos", "transcribe_url", "list_platforms"])
 
+    def test_ssrf_blocks_private_targets(self) -> None:
+        for bad_url in ("http://127.0.0.1:8000/secret", "http://169.254.169.254/latest/meta-data/"):
+            d = self.client.post("/v1/discover", json={"url": bad_url})
+            self.assertEqual(d.status_code, 400)
+            t = self.client.post("/v1/transcribe", json={"url": bad_url})
+            self.assertEqual(t.status_code, 400)
+
+    def test_upload_respects_size_limit(self) -> None:
+        with patch.dict(os.environ, {"FRAMECRAWL_MAX_UPLOAD_MB": "1"}):
+            oversized = b"0" * (1024 * 1024 + 1)
+            res = self.client.post(
+                "/v1/transcribe/file",
+                files={"file": ("clip.mp3", oversized, "audio/mpeg")},
+            )
+            self.assertEqual(res.status_code, 413)
+
+    def test_private_referer_is_rejected(self) -> None:
+        res = self.client.post(
+            "/v1/transcribe",
+            json={"url": "https://example.com/video", "referer": "http://127.0.0.1/admin"},
+        )
+        self.assertEqual(res.status_code, 422)
+
 
 if __name__ == "__main__":
     unittest.main()

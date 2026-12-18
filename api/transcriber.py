@@ -99,7 +99,7 @@ def _ytdlp_base_args(referer: str | None = None) -> list[str]:
     if cookies and Path(cookies).is_file():
         args += ["--cookies", cookies]
     if referer:
-        args += ["--referer", referer]
+        args += ["--referer", validate_public_url(referer)]
     pot_url = os.getenv("FRAMECRAWL_POT_SERVER_URL", "").strip()
     if pot_url:
         args += ["--extractor-args", f"youtubepot-bgutilhttp:base_url={pot_url}"]
@@ -169,7 +169,7 @@ def extract_and_transcribe_url(
         tmp_dir = Path(tmp)
 
         # 1. Probe metadata + try native captions first (fast, zero GPU/API cost)
-        info_cmd = _ytdlp_base_args(referer) + ["--dump-single-json", "--skip-download", url]
+        info_cmd = _ytdlp_base_args(referer) + ["--dump-single-json", "--skip-download"]
         if prefer_captions:
             info_cmd += [
                 "--write-sub",
@@ -181,6 +181,7 @@ def extract_and_transcribe_url(
                 "-o",
                 str(tmp_dir / "media.%(ext)s"),
             ]
+        info_cmd += ["--", url]
         proc = subprocess.run(info_cmd, capture_output=True, text=True, timeout=120)
         if proc.returncode != 0:
             raise RuntimeError(redact_error_message(proc.stderr or proc.stdout or "Failed to extract media."))
@@ -221,6 +222,7 @@ def extract_and_transcribe_url(
             "5",
             "-o",
             out_template,
+            "--",
             url,
         ]
         dl_proc = subprocess.run(dl_cmd, capture_output=True, text=True, timeout=300)

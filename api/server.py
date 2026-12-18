@@ -3,6 +3,7 @@ from __future__ import annotations
 import hmac
 import os
 from pathlib import Path
+import re
 import tempfile
 import time
 from typing import Any, Literal
@@ -144,14 +145,21 @@ async def transcribe_file(
 ) -> dict[str, Any]:
     _verify_auth(authorization)
     started = time.perf_counter()
-    max_mb = int(os.getenv("FRAMECRAWL_MAX_UPLOAD_MB", "100"))
-    raw = await file.read()
-    if len(raw) > max_mb * 1024 * 1024:
-        raise HTTPException(status_code=413, detail=f"File exceeds {max_mb} MB limit.")
+    max_mb = max(1, int(os.getenv("FRAMECRAWL_MAX_UPLOAD_MB", "100")))
+    max_bytes = max_mb * 1024 * 1024
 
-    suffix = Path(file.filename or "recording.mp3").suffix or ".mp3"
+    raw_suffix = Path(file.filename or "recording.mp3").suffix
+    suffix = raw_suffix if re.fullmatch(r"\.[A-Za-z0-9]{1,10}", raw_suffix) else ".mp3"
+    total = 0
     with tempfile.NamedTemporaryFile(suffix=suffix, delete=True) as tmp:
-        tmp.write(raw)
+        while True:
+            chunk = await file.read(1024 * 1024)
+            if not chunk:
+                break
+            total += len(chunk)
+            if total > max_bytes:
+                raise HTTPException(status_code=413, detail=f"File exceeds {max_mb} MB limit.")
+            tmp.write(chunk)
         tmp.flush()
         try:
             segments, source = await run_in_threadpool(transcribe_audio_file, Path(tmp.name))
