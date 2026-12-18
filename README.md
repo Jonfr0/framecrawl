@@ -194,18 +194,6 @@ Don't want to run proxies and GPUs yourself? [Framecrawl Cloud](https://framecra
 
 ---
 
-## Star History
-
-<a href="https://www.star-history.com/#Jonfr0/framecrawl&Date">
- <picture>
-   <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=Jonfr0/framecrawl&type=Date&theme=dark" />
-   <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/svg?repos=Jonfr0/framecrawl&type=Date" />
-   <img alt="Star History Chart" src="https://api.star-history.com/svg?repos=Jonfr0/framecrawl&type=Date" />
- </picture>
-</a>
-
----
-
 ## License
 
 MIT — see [LICENSE](LICENSE).
