@@ -23,7 +23,7 @@
   <a href="#mcp-setup">MCP setup</a> ·
   <a href="docs/api.md">REST API</a> ·
   <a href="docs/self-hosting.md">Self-hosting</a> ·
-  <a href="https://framecrawl.com/">Framecrawl Cloud</a>
+  <a href="#use-framecrawl-cloud">Framecrawl Cloud</a>
 </p>
 
 **Framecrawl** is an open-source transcription server you can run with Docker. It finds videos on web pages, reads English captions and falls back to Whisper when configured. Each segment has a start time, so a search result can link to the moment someone said it.
@@ -94,6 +94,21 @@ Try this prompt with a public lecture or interview:
 > Find the videos on this page and let me choose one. Transcribe it, then give me three key claims with a timestamp and a short supporting quote for each.
 
 [Agent setup, authentication and connection test](docs/mcp.md)
+
+## Use Framecrawl Cloud
+
+To use the hosted API without Docker, [create a key](https://framecrawl.com/dashboard/#keys) and set `FRAMECRAWL_API_KEY` in your shell. This request may use wallet credit.
+
+```bash
+curl -fsS https://api.framecrawl.com/v1/transcribe \
+  -H "Authorization: Bearer $FRAMECRAWL_API_KEY" \
+  -H 'Content-Type: application/json' \
+  -d '{"url":"https://www.youtube.com/watch?v=jNQXAC9IVRw","format":"json","timestamps":true,"prefer_captions":true}'
+```
+
+Check `cached` for a cache hit and `cost_cents` for the charge on each request. For remote MCP, connect to `https://framecrawl.com/mcp/` with an `Authorization: Bearer <key>` header. Use Cloud keys only with Framecrawl Cloud and local keys only with your own server.
+
+[Cloud guide: choose a clip before spending, retries and errors](docs/cloud.md) · [Pricing](https://framecrawl.com/pricing/)
 
 ## FAQ
 
