@@ -77,6 +77,16 @@ Public links depend on platform access and caption availability. For audio, vide
 
 [API examples and response fields](docs/api.md) · [Python client](examples/transcribe.py) · [Interactive local docs](http://127.0.0.1:8000/docs)
 
+## Agent skill
+
+Install the [Framecrawl skill](skills/framecrawl/SKILL.md) in your project with the [skills CLI](https://skills.sh/):
+
+```bash
+npx skills add Jonfr0/framecrawl --skill framecrawl
+```
+
+The skill guides your agent through video selection, transcription and timestamped citations. Connect it to [your own server](#mcp-setup) or [Framecrawl Cloud](#use-framecrawl-cloud).
+
 ## MCP setup
 
 Connect a local AI agent to **`http://127.0.0.1:8000/mcp`** using Streamable HTTP. For clients that read `mcpServers`, merge this [configuration](examples/mcp.json) into your existing settings.
