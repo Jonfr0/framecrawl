@@ -105,6 +105,18 @@ Try this prompt with a public lecture or interview:
 
 [Agent setup, authentication and connection test](docs/mcp.md)
 
+## Command line
+
+Get a timestamped transcript as JSON with one command. Without a key it uses Framecrawl Cloud's free caption tier. With a key it requires a spending cap, which the server enforces.
+
+```bash
+npx framecrawl https://www.youtube.com/watch?v=jNQXAC9IVRw
+npx framecrawl discover https://example.com/webinar
+npx framecrawl --server http://127.0.0.1:8000 https://example.com/talk.mp4
+```
+
+[CLI options and billing rules](cli/README.md)
+
 ## Use Framecrawl Cloud
 
 To use the hosted API without Docker, [create a key](https://framecrawl.com/dashboard/#keys) and set `FRAMECRAWL_API_KEY` in your shell. This request may use wallet credit.

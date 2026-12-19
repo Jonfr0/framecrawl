@@ -1,0 +1,16 @@
+{
+  "name": "framecrawl",
+  "version": "0.1.0",
+  "description": "Timestamped video transcripts as JSON from the command line. YouTube, Vimeo, podcasts and embedded players. Never spends without a cap.",
+  "type": "module",
+  "bin": { "framecrawl": "cli.mjs" },
+  "exports": "./cli.mjs",
+  "files": ["cli.mjs", "README.md", "LICENSE"],
+  "engines": { "node": ">=18.17" },
+  "scripts": { "test": "node --test test.mjs" },
+  "keywords": ["transcript", "transcription", "youtube", "video", "captions", "mcp", "ai-agents", "cli"],
+  "homepage": "https://framecrawl.com/",
+  "repository": { "type": "git", "url": "git+https://github.com/Jonfr0/framecrawl.git", "directory": "cli" },
+  "bugs": "https://github.com/Jonfr0/framecrawl/issues",
+  "license": "MIT"
+}
