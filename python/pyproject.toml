@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "framecrawl"
+version = "0.1.0"
+description = "Discover embedded videos and extract timestamped transcripts from the command line"
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.10"
+keywords = ["video", "captions", "transcription", "youtube", "podcast"]
+
+[project.scripts]
+framecrawl = "framecrawl:main"
+
+[project.urls]
+Homepage = "https://framecrawl.com/"
+Repository = "https://github.com/Jonfr0/framecrawl"
+Documentation = "https://framecrawl.com/docs/"
+
+[tool.setuptools]
+py-modules = ["framecrawl"]
