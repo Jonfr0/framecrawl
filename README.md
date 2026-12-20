@@ -89,6 +89,8 @@ The skill guides your agent through video selection, transcription and timestamp
 
 ## MCP setup
 
+[![Jonfr0/framecrawl MCP server](https://glama.ai/mcp/servers/Jonfr0/framecrawl/badges/score.svg)](https://glama.ai/mcp/servers/Jonfr0/framecrawl)
+
 Connect a local AI agent to **`http://127.0.0.1:8000/mcp`** using Streamable HTTP. For clients that read `mcpServers`, merge this [configuration](examples/mcp.json) into your existing settings.
 
 ```json
