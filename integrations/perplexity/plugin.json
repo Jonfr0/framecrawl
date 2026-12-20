@@ -1,4 +1,5 @@
 {
   "name": "framecrawl",
+  "displayName": "Framecrawl",
   "description": "Find videos on public pages and turn a selected video or podcast into timestamped quotes, transcripts and source links."
 }
