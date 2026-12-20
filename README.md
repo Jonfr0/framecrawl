@@ -90,16 +90,27 @@ The skill guides your agent through video selection, transcription and timestamp
 ## MCP setup
 
 [![Jonfr0/framecrawl MCP server](https://glama.ai/mcp/servers/Jonfr0/framecrawl/badges/score.svg)](https://glama.ai/mcp/servers/Jonfr0/framecrawl)
+[![MCP Badge](https://lobehub.com/badge/mcp/jonfr0-framecrawl)](https://lobehub.com/mcp/jonfr0-framecrawl)
 
-Connect a local AI agent to **`http://127.0.0.1:8000/mcp`** using Streamable HTTP. For clients that read `mcpServers`, merge this [configuration](examples/mcp.json) into your existing settings.
+### Framecrawl Cloud (Streamable HTTP)
+
+Connect to **`https://framecrawl.com/mcp/`** or merge this configuration into your MCP client. You can list the tools without signing in.
 
 ```json
 {
   "mcpServers": {
-    "framecrawl": { "type": "http", "url": "http://127.0.0.1:8000/mcp" }
+    "framecrawl": { "type": "http", "url": "https://framecrawl.com/mcp/" }
   }
 }
 ```
+
+For metered requests, sign in with OAuth when prompted or set `Authorization: Bearer <key>` in your client's private settings. [Create a Cloud API key](https://framecrawl.com/dashboard/#keys) and check [pricing](https://framecrawl.com/pricing/) before transcribing.
+
+### Self-hosted (Streamable HTTP)
+
+After the [local quickstart](#quickstart), use [examples/mcp.json](examples/mcp.json) to connect to **`http://127.0.0.1:8000/mcp`** from the same machine. Keep Cloud credentials out of your local configuration.
+
+### Try it
 
 Try this prompt with a public lecture or interview:
 
