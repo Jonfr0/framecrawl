@@ -1,0 +1,14 @@
+{
+  "name": "framecrawl-zapier",
+  "version": "1.0.0",
+  "description": "Find embedded videos and transcribe videos and podcasts with a spending limit in Zapier",
+  "main": "index.js",
+  "license": "MIT",
+  "private": true,
+  "scripts": {
+    "test": "node --test test.js"
+  },
+  "dependencies": {
+    "zapier-platform-core": "19.4.0"
+  }
+}
