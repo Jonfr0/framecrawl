@@ -1,0 +1,308 @@
+{
+  "name": "Transcribe a podcast episode with a Framecrawl spending limit",
+  "flow": [
+    {
+      "id": 1,
+      "module": "util:SetVariables",
+      "version": 1,
+      "parameters": {},
+      "mapper": {
+        "scope": "roundtrip",
+        "variables": [
+          {
+            "name": "api_key",
+            "value": "PASTE_YOUR_FRAMECRAWL_API_KEY"
+          },
+          {
+            "name": "episode_url",
+            "value": "https://example.com/podcast/episode.mp3"
+          },
+          {
+            "name": "spend_limit_cents",
+            "value": "30"
+          },
+          {
+            "name": "approve_charge",
+            "value": "false"
+          }
+        ]
+      },
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0,
+          "name": "Set episode and spending limit"
+        }
+      }
+    },
+    {
+      "id": 2,
+      "module": "http:ActionSendData",
+      "version": 3,
+      "parameters": {
+        "handleErrors": true,
+        "useNewZLibDeCompress": true
+      },
+      "mapper": {
+        "url": "https://api.framecrawl.com/v1/batch/jobs",
+        "serializeUrl": false,
+        "method": "post",
+        "headers": [
+          {
+            "name": "Authorization",
+            "value": "Bearer {{1.api_key}}"
+          },
+          {
+            "name": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "qs": [],
+        "bodyType": "raw",
+        "parseResponse": true,
+        "authUser": "",
+        "authPass": "",
+        "timeout": "60",
+        "shareCookies": false,
+        "ca": "",
+        "rejectUnauthorized": true,
+        "followRedirect": true,
+        "useQuerystring": false,
+        "gzip": true,
+        "useMtls": false,
+        "followAllRedirects": false,
+        "contentType": "application/json",
+        "data": "{\"items\":[{\"url\":\"{{1.episode_url}}\"}],\"timestamps\":true,\"prefer_captions\":true,\"spend_limit_cents\":{{1.spend_limit_cents}},\"idempotency_key\":\"make-{{var.scenario.executionId}}\"}"
+      },
+      "metadata": {
+        "designer": {
+          "x": 300,
+          "y": 0,
+          "name": "Start capped transcription"
+        }
+      },
+      "filter": {
+        "name": "Charge approved",
+        "conditions": [
+          [
+            {
+              "a": "{{1.approve_charge}}",
+              "o": "text:equal",
+              "b": "true"
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "id": 3,
+      "module": "builtin:BasicRepeater",
+      "version": 1,
+      "parameters": {},
+      "mapper": {
+        "start": "1",
+        "repeats": "20",
+        "step": "1"
+      },
+      "metadata": {
+        "designer": {
+          "x": 600,
+          "y": 0,
+          "name": "Check up to 20 times"
+        }
+      }
+    },
+    {
+      "id": 4,
+      "module": "util:GetVariable2",
+      "version": 1,
+      "parameters": {},
+      "mapper": {
+        "name": "framecrawl_done"
+      },
+      "metadata": {
+        "designer": {
+          "x": 900,
+          "y": 0,
+          "name": "Already exported?"
+        }
+      }
+    },
+    {
+      "id": 5,
+      "module": "util:FunctionSleep",
+      "version": 1,
+      "parameters": {},
+      "mapper": {
+        "duration": "30"
+      },
+      "metadata": {
+        "designer": {
+          "x": 1200,
+          "y": 0,
+          "name": "Wait 30 seconds"
+        }
+      },
+      "filter": {
+        "name": "Not exported yet",
+        "conditions": [
+          [
+            {
+              "a": "{{4.framecrawl_done}}",
+              "o": "text:notequal",
+              "b": "true"
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "id": 6,
+      "module": "http:ActionSendData",
+      "version": 3,
+      "parameters": {
+        "handleErrors": true,
+        "useNewZLibDeCompress": true
+      },
+      "mapper": {
+        "url": "https://api.framecrawl.com/v1/batch/jobs/{{2.data.id}}?results=false",
+        "serializeUrl": false,
+        "method": "get",
+        "headers": [
+          {
+            "name": "Authorization",
+            "value": "Bearer {{1.api_key}}"
+          },
+          {
+            "name": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "qs": [],
+        "bodyType": "raw",
+        "parseResponse": true,
+        "authUser": "",
+        "authPass": "",
+        "timeout": "60",
+        "shareCookies": false,
+        "ca": "",
+        "rejectUnauthorized": true,
+        "followRedirect": true,
+        "useQuerystring": false,
+        "gzip": true,
+        "useMtls": false,
+        "followAllRedirects": false,
+        "contentType": "application/json",
+        "data": "Check job status"
+      },
+      "metadata": {
+        "designer": {
+          "x": 1500,
+          "y": 0,
+          "name": ""
+        }
+      }
+    },
+    {
+      "id": 7,
+      "module": "http:ActionSendData",
+      "version": 3,
+      "parameters": {
+        "handleErrors": true,
+        "useNewZLibDeCompress": true
+      },
+      "mapper": {
+        "url": "https://api.framecrawl.com/v1/batch/jobs/{{2.data.id}}/export?format=markdown",
+        "serializeUrl": false,
+        "method": "get",
+        "headers": [
+          {
+            "name": "Authorization",
+            "value": "Bearer {{1.api_key}}"
+          },
+          {
+            "name": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "qs": [],
+        "bodyType": "raw",
+        "parseResponse": true,
+        "authUser": "",
+        "authPass": "",
+        "timeout": "60",
+        "shareCookies": false,
+        "ca": "",
+        "rejectUnauthorized": true,
+        "followRedirect": true,
+        "useQuerystring": false,
+        "gzip": true,
+        "useMtls": false,
+        "followAllRedirects": false,
+        "contentType": "application/json",
+        "data": "Download transcript"
+      },
+      "metadata": {
+        "designer": {
+          "x": 1800,
+          "y": 0,
+          "name": ""
+        }
+      },
+      "filter": {
+        "name": "Job finished",
+        "conditions": [
+          [
+            {
+              "a": "{{6.data.status}}",
+              "o": "text:notequal",
+              "b": "queued"
+            },
+            {
+              "a": "{{6.data.status}}",
+              "o": "text:notequal",
+              "b": "running"
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "id": 8,
+      "module": "util:SetVariable2",
+      "version": 1,
+      "parameters": {},
+      "mapper": {
+        "name": "framecrawl_done",
+        "scope": "execution",
+        "value": "true"
+      },
+      "metadata": {
+        "designer": {
+          "x": 2100,
+          "y": 0,
+          "name": "Stop checking"
+        }
+      }
+    }
+  ],
+  "metadata": {
+    "instant": false,
+    "version": 1,
+    "scenario": {
+      "roundtrips": 1,
+      "maxErrors": 3,
+      "autoCommit": true,
+      "autoCommitTriggerLast": true,
+      "sequential": false,
+      "slots": null,
+      "confidential": false,
+      "dataloss": false,
+      "dlq": false,
+      "freshVariables": false
+    },
+    "designer": {
+      "orphans": []
+    }
+  }
+}

@@ -111,6 +111,10 @@ Try this prompt with a public lecture or interview:
 
 Install [n8n-nodes-framecrawl](https://www.npmjs.com/package/n8n-nodes-framecrawl) in self-hosted n8n. Try the [sample workflow](n8n/examples/discover.json) to find embedded videos without an API key. [Node setup and billing](n8n/README.md) covers captions, spending limits and retrieving transcripts.
 
+## Make
+
+Import the [podcast transcript blueprint](examples/make/podcast-transcript.blueprint.json) to transcribe one public episode with a spending limit and download the Markdown when the job finishes. See [Make setup](examples/make/README.md).
+
 ## Command line
 
 Get a timestamped transcript as JSON with one command. Without a key it uses Framecrawl Cloud's free caption tier. With a key it requires a spending cap, which the server enforces.
