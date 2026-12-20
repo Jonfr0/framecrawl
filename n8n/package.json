@@ -1,6 +1,6 @@
 {
   "name": "n8n-nodes-framecrawl",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Find embedded videos, extract captions and transcribe videos and podcasts in n8n",
   "author": {"name": "Framecrawl", "email": "support@framecrawl.com"},
   "license": "MIT",
