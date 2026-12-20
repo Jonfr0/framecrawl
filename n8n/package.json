@@ -1,0 +1,23 @@
+{
+  "name": "n8n-nodes-framecrawl",
+  "version": "0.1.0",
+  "description": "Find embedded videos, extract captions and transcribe videos and podcasts in n8n",
+  "author": {"name": "Framecrawl", "email": "support@framecrawl.com"},
+  "license": "MIT",
+  "homepage": "https://framecrawl.com/",
+  "repository": {"type": "git", "url": "git+https://github.com/Jonfr0/framecrawl.git", "directory": "n8n"},
+  "bugs": {"url": "https://github.com/Jonfr0/framecrawl/issues"},
+  "keywords": ["n8n-community-node-package", "n8n", "transcription", "video", "captions", "podcast"],
+  "peerDependencies": { "n8n-workflow": "*" },
+  "peerDependenciesMeta": { "n8n-workflow": { "optional": true } },
+  "files": ["dist"],
+  "scripts": {
+    "build": "tsc -p tsconfig.json && cp nodes/Framecrawl/*.svg nodes/Framecrawl/Framecrawl.node.json dist/nodes/Framecrawl/ && cp credentials/*.svg dist/credentials/",
+    "test": "node --test test.cjs"
+  },
+  "n8n": {
+    "n8nNodesApiVersion": 1,
+    "credentials": ["dist/credentials/FramecrawlApi.credentials.js"],
+    "nodes": ["dist/nodes/Framecrawl/Framecrawl.node.js"]
+  }
+}
