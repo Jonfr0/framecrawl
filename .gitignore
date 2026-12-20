@@ -13,3 +13,7 @@ cookies.txt
 *.db
 *.sqlite3
 .DS_Store
+
+python/*.egg-info/
+python/build/
+python/dist/

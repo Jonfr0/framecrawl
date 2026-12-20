@@ -117,7 +117,13 @@ npx framecrawl discover https://example.com/webinar
 npx framecrawl --server http://127.0.0.1:8000 https://example.com/talk.mp4
 ```
 
-[CLI options and billing rules](cli/README.md)
+Prefer Python? Run the [PyPI package](https://pypi.org/project/framecrawl/) with Python 3.10 or later.
+
+```bash
+uvx framecrawl discover https://www.w3schools.com/html/html5_video.asp
+```
+
+[Node.js CLI](cli/README.md) · [Python CLI and billing rules](python/README.md)
 
 ## Use Framecrawl Cloud
 
