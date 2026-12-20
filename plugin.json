@@ -1,0 +1,11 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "framecrawl",
+  "version": "1.0.0",
+  "description": "Find videos embedded on a page and turn a selected video or podcast into timestamped quotes with source links.",
+  "author": { "name": "Framecrawl", "url": "https://github.com/Jonfr0" },
+  "homepage": "https://framecrawl.com/agents/",
+  "repository": "https://github.com/Jonfr0/framecrawl",
+  "license": "MIT",
+  "keywords": ["transcription", "video", "podcasts", "mcp"]
+}

@@ -89,6 +89,16 @@ The skill guides your agent through video selection, transcription and timestamp
 
 ## MCP setup
 
+### Cursor, VS Code and Grok Bot
+
+The [Agent Plugins package](plugin.json) at the root of this repository bundles the [Framecrawl skill](skills/framecrawl/SKILL.md) with a [hosted MCP connection](mcp.json). It sends tool requests to Framecrawl Cloud. For local processing, use the self-hosted configuration below instead.
+
+- **Cursor** — Add the HTTP server in [Cursor MCP settings](https://docs.grok.com/build/agents-window/mcp) with the JSON below. The plugin also includes the skill for selecting clips and citing quotes.
+- **VS Code** — In the Agent Customizations editor, install a plugin from the Git source `https://github.com/Jonfr0/framecrawl`. For MCP only, run **MCP: Add Server**, choose **HTTP** and enter `https://framecrawl.com/mcp/`. [VS Code setup](https://code.visualstudio.com/docs/agent-customization/mcp-servers)
+- **Grok Bot** — Open **Connect apps → Add a custom connector**. Name it Framecrawl, choose **Remote HTTPS**, enter `https://framecrawl.com/mcp/` and select **Add plugin**. [Grok Bot setup](https://docs.grok.com/grok-bot/computer-and-apps)
+
+Choose one setup per client to avoid duplicate tools. Test it with “Use Framecrawl to list supported platforms, then stop.” This does not start a transcription. Sign in through the client when prompted. Keep keys out of chat.
+
 [![Jonfr0/framecrawl MCP server](https://glama.ai/mcp/servers/Jonfr0/framecrawl/badges/score.svg)](https://glama.ai/mcp/servers/Jonfr0/framecrawl)
 [![MCP Badge](https://lobehub.com/badge/mcp/jonfr0-framecrawl)](https://lobehub.com/mcp/jonfr0-framecrawl)
 
