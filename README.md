@@ -110,9 +110,15 @@ For metered requests, sign in with OAuth when prompted or set `Authorization: Be
 
 After the [local quickstart](#quickstart), use [examples/mcp.json](examples/mcp.json) to connect to **`http://127.0.0.1:8000/mcp`** from the same machine. Keep Cloud credentials out of your local configuration.
 
-### Try it
+### MCP tools, prompts and resources
 
-Try this prompt with a public lecture or interview:
+- **Tools** — `discover_videos` finds clips on a page, `transcribe_url` returns a transcript, and `list_platforms` lists supported sources. Cloud also offers `get_balance`.
+- **Prompts** — choose `summarize_transcript` for timestamped claims, `create_chapters` for a chapter list, or `extract_quotes` for short excerpts with context.
+- **Resource** — attach `framecrawl://platforms` to give your agent a list of supported platform names and identifiers.
+
+Listing tools, loading prompts and reading the resource are free. Transcribing media on Cloud may use credits. For a self-hosted server, build from the current source to use prompts and resources.
+
+Try this with a public lecture or interview:
 
 > Find the videos on this page and let me choose one. Transcribe it, then give me three key claims with a timestamp and a short supporting quote for each.
 

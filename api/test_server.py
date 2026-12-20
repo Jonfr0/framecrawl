@@ -43,6 +43,29 @@ class TestOpenSourceServer(unittest.TestCase):
         names = [t["name"] for t in tools.json()["result"]["tools"]]
         self.assertEqual(names, ["discover_videos", "transcribe_url", "list_platforms"])
 
+    def test_mcp_catalog(self):
+        def rpc(method, **params):
+            body = {"jsonrpc": "2.0", "id": 0, "method": method, "params": params}
+            reply = self.client.post("/mcp", json=body).json()
+            self.assertEqual(reply["id"], 0)
+            return reply
+
+        capabilities = rpc("initialize")["result"]["capabilities"]
+        self.assertTrue({"tools", "prompts", "resources"} <= capabilities.keys())
+        prompts = rpc("prompts/list")["result"]["prompts"]
+        self.assertEqual(len(prompts), 3)
+        for prompt in prompts:
+            message = rpc("prompts/get", name=prompt["name"], arguments={})["result"]["messages"][0]
+            self.assertEqual(message["role"], "user")
+            self.assertIn("timestamp", message["content"]["text"])
+        self.assertEqual(rpc("prompts/get", name="missing")["error"]["code"], -32602)
+        resource = rpc("resources/list")["result"]["resources"][0]
+        content = rpc("resources/read", uri=resource["uri"])["result"]["contents"][0]
+        self.assertEqual(content["uri"], resource["uri"])
+        self.assertIn("YouTube", content["text"])
+        self.assertEqual(rpc("resources/templates/list")["result"]["resourceTemplates"], [])
+        self.assertEqual(rpc("resources/read", uri="file:///etc/passwd")["error"]["code"], -32002)
+
     def test_ssrf_blocks_private_targets(self) -> None:
         for bad_url in ("http://127.0.0.1:8000/secret", "http://169.254.169.254/latest/meta-data/"):
             d = self.client.post("/v1/discover", json={"url": bad_url})

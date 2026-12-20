@@ -16,6 +16,7 @@ from pydantic import BaseModel, Field
 from starlette.concurrency import run_in_threadpool
 
 from .cache import TranscriptCache
+from .mcp_catalog import catalog_response
 from .platforms import PLATFORMS, validate_public_url
 from .transcriber import extract_and_transcribe_url, parse_vtt, render_markdown, transcribe_audio_file
 from . import website_discovery
@@ -249,7 +250,7 @@ async def mcp_endpoint(payload: dict[str, Any], authorization: str | None = Head
                 "id": rpc_id,
                 "result": {
                     "protocolVersion": MCP_PROTOCOL_VERSION,
-                    "capabilities": {"tools": {}},
+                    "capabilities": {"prompts": {}, "resources": {}, "tools": {}},
                     "serverInfo": {"name": "framecrawl", "version": app.version},
                 },
             }
@@ -257,6 +258,11 @@ async def mcp_endpoint(payload: dict[str, Any], authorization: str | None = Head
 
     if method == "notifications/initialized":
         return JSONResponse(status_code=202, content=None)
+
+    if method.startswith(("prompts/", "resources/")):
+        response = catalog_response(method, params, rpc_id, PLATFORMS)
+        if response is not None:
+            return JSONResponse(response)
 
     if method == "tools/list":
         return JSONResponse({"jsonrpc": "2.0", "id": rpc_id, "result": {"tools": MCP_TOOLS}})
